@@ -1,0 +1,204 @@
+/*
+ * The seven workflow steps. Each one lands on its 3D scene, then a product
+ * window rises in front of it and fills in as you scroll.
+ */
+.step { --gutter: clamp(1.25rem, 5.5vw, 6rem); position: relative; height: 260svh; view-timeline: --step block; }
+.frame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5.5rem);
+  height: 100svh;
+  min-height: 40rem;
+  padding: 5rem calc(var(--gutter) + 1rem) 2rem var(--gutter);
+}
+.copy { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1.3rem; }
+.copy::before { content: ""; position: absolute; z-index: -1; inset: -6rem -7rem; background: var(--color-background-body); opacity: 0.88; filter: blur(3rem); border-radius: 8rem; }
+.anchor { position: absolute; top: 125svh; }
+.copy h2 { font-size: clamp(1.9rem, 3.2vw, 3.1rem); }
+.name { font: 750 0.95rem/1 var(--font-family-heading); color: var(--color-accent); }
+
+.rail { position: absolute; right: 1.5rem; top: 50%; display: grid; justify-items: center; translate: 0 -50%; }
+.rail a { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; }
+.rail a::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 1rem; background: color-mix(in srgb, var(--color-text-primary) 35%, transparent); transition: height 0.3s; }
+.rail a:hover::before { background: var(--color-text-primary); }
+.rail a[aria-current]::before { height: 1.3rem; background: var(--color-accent); }
+
+/* Window */
+.stage { margin: 0; perspective: 90rem; }
+.stage figcaption { width: fit-content; margin-top: 0.8rem; padding: 0.3rem 0.7rem; border-radius: 0.5rem; background: var(--color-background-body); font: 500 0.8rem/1.4 var(--font-family-body); color: var(--color-text-secondary); }
+.stage figcaption a { font-weight: 700; color: var(--color-text-accent); }
+.window {
+  overflow: hidden;
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: 1rem;
+  background: var(--color-background-surface);
+  box-shadow: 0 2rem 4rem -1.5rem color-mix(in srgb, var(--color-text-primary) 38%, transparent);
+  color: var(--color-text-primary);
+  font: 500 0.875rem/1.4 var(--font-family-body);
+  transform-origin: 50% 100%;
+}
+.bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-border-emphasized); }
+.bar i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--color-border-emphasized); }
+.bar strong { margin-left: 0.6rem; font-weight: 650; }
+.screen { padding: 1.25rem; }
+.stats { display: flex; flex-wrap: wrap; gap: 0.35rem 1.5rem; margin: 0 1.25rem; padding: 0.9rem 0; border-top: 1px solid var(--color-border-emphasized); color: var(--color-text-secondary); }
+.stats strong { color: var(--color-text-accent); font-weight: 750; }
+.lead { font-weight: 700; font-size: 1rem; }
+.sub { font-weight: 700; }
+
+/* 1. Spreadsheet */
+.sheet { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.8rem; }
+.sheet th, .sheet td { position: relative; height: 2.15rem; padding: 0 0.55rem; border: 1px solid var(--color-border-emphasized); text-align: left; color: var(--color-text-secondary); }
+.sheet th { font-weight: 750; color: var(--color-text-primary); background: var(--color-background-body); }
+.value { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sheet [data-flag] { font-weight: 750; color: var(--color-text-accent); background: color-mix(in srgb, var(--color-accent) 12%, var(--color-background-surface)); outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.sheet mark {
+  position: absolute;
+  z-index: 2;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  margin-top: -0.95rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: 0.5rem;
+  background: var(--color-background-surface);
+  box-shadow: var(--shadow-med);
+  color: var(--color-text-primary);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.sheet mark::before { content: ""; display: inline-block; width: 0.4rem; height: 0.4rem; margin-right: 0.5rem; border-radius: 50%; background: var(--color-accent); vertical-align: 0.1em; }
+
+/* 2. Team matching */
+.needs { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; margin-top: 0.4rem; color: var(--color-text-secondary); }
+.needs li::before { content: "✓ "; font-weight: 800; color: var(--color-text-teal); }
+.people { margin-top: 1rem; }
+.people li { display: grid; grid-template-columns: 1.1fr 1.1fr 1.2fr; align-items: center; gap: 1rem; padding: 0.7rem 0.8rem; border-radius: 0.6rem; }
+.people li > span:first-child { display: grid; }
+.people em { justify-self: end; font-style: normal; font-weight: 650; text-align: right; }
+.people [data-ok="true"] { margin-bottom: 0.4rem; background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.people [data-ok="true"] em { padding: 0.25rem 0.75rem; border-radius: 1rem; background: var(--color-accent); color: var(--color-on-accent); }
+.people [data-ok="false"] { color: var(--color-text-secondary); }
+.people [data-ok="false"] em::before { content: "✕ "; color: var(--color-text-red); }
+
+/* 3 and 6. Schedule */
+.schedule { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.8rem; }
+.schedule th { padding: 0.4rem 0.3rem; font-weight: 700; text-align: left; }
+.schedule th:first-child { width: 21%; padding-left: 0; }
+.schedule td { height: 2.9rem; padding: 0.2rem; border: 1px solid var(--color-border-emphasized); }
+.schedule td:nth-child(n + 7) { background: var(--color-background-body); }
+.schedule td[data-away] { background: repeating-linear-gradient(-45deg, transparent 0 0.35rem, var(--color-border-emphasized) 0.35rem 0.42rem); }
+.schedule span { --tone: var(--color-data-categorical-teal); display: flex; justify-content: space-between; align-items: center; height: 100%; padding: 0 0.45rem; border-radius: 0.4rem; background: color-mix(in srgb, var(--tone) 24%, var(--color-background-surface)); font-weight: 650; white-space: nowrap; }
+.schedule [data-state="warn"], .notes [data-state="warn"] { --tone: var(--color-data-categorical-orange); }
+.schedule [data-state="bad"], .notes [data-state="bad"] { --tone: var(--color-data-categorical-red); }
+.schedule [data-state="moved"], .notes [data-state="moved"] { --tone: var(--color-accent); }
+.schedule [data-state="moved"] { background: var(--color-accent); color: var(--color-on-accent); }
+.schedule [data-state="left"] { background: var(--color-background-surface); outline: 2px dashed var(--color-accent); outline-offset: -2px; }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 1.25rem; margin-top: 1rem; }
+.notes li { --tone: var(--color-text-secondary); }
+.notes li::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.5rem; border-radius: 50%; background: var(--tone); }
+
+/* 4. Client dates */
+.chase { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; }
+.log { display: grid; align-content: start; gap: 0.9rem; }
+.log li { position: relative; display: grid; padding-left: 1.4rem; }
+.log li::before { content: ""; position: absolute; left: 0; top: 0.3rem; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--color-accent); }
+.log [data-by="Client"]::before { background: var(--color-data-categorical-teal); }
+.log [data-by="Planner"]::before { background: var(--color-text-primary); }
+.log span { font-size: 0.78rem; color: var(--color-text-secondary); }
+.log strong { font-weight: 650; }
+.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.2rem; margin-top: 0.6rem; }
+.month li { display: grid; place-items: center; aspect-ratio: 1; border-radius: 0.4rem; font-size: 0.8rem; }
+.month [data-kind="excluded"], .key [data-kind="excluded"]::before { background: var(--color-border); text-decoration: line-through; }
+.month [data-kind="preferred"], .key [data-kind="preferred"]::before { background: color-mix(in srgb, var(--color-accent) 22%, transparent); font-weight: 750; }
+.month [data-kind="booked"], .key [data-kind="booked"]::before { background: var(--color-accent); color: var(--color-on-accent); font-weight: 750; }
+.key { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin-top: 0.7rem; font-size: 0.78rem; }
+.key li::before { content: ""; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.35rem; border-radius: 0.2rem; vertical-align: -0.05em; }
+
+/* 5. Make room */
+.moves { display: grid; gap: 0.75rem; margin: 1.1rem 0 1.4rem; }
+.moves li { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 0.9rem 1rem; border-radius: 0.6rem; background: color-mix(in srgb, var(--color-accent) 9%, transparent); }
+.moves span { grid-row: span 2; display: flex; align-items: center; gap: 0.6rem; font-size: 1.05rem; }
+.moves del { color: var(--color-text-secondary); }
+.moves ins { padding: 0.25rem 0.7rem; border-radius: 0.45rem; background: var(--color-accent); color: var(--color-on-accent); font-weight: 750; text-decoration: none; }
+.moves em { font-style: normal; color: var(--color-text-secondary); }
+.options { margin-top: 0.4rem; color: var(--color-text-secondary); }
+.options li { padding: 0.45rem 0; }
+.options li + li { border-top: 1px solid var(--color-border); }
+
+/* 7. Optimise */
+.sum { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; }
+.sum dt { color: var(--color-text-secondary); }
+.sum dd { font: 760 clamp(1.4rem, 2.4vw, 2.2rem)/1.2 var(--font-family-heading); letter-spacing: -0.03em; }
+.sum section:last-child dd { color: var(--color-text-teal); }
+.ideas { margin-top: 1.4rem; counter-reset: idea; }
+.ideas li { counter-increment: idea; position: relative; display: grid; padding: 0.7rem 0 0.7rem 2.6rem; }
+.ideas li + li { border-top: 1px solid var(--color-border); }
+.ideas li::before { content: counter(idea); position: absolute; left: 0; top: 0.8rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: color-mix(in srgb, var(--color-accent) 14%, transparent); color: var(--color-text-accent); font-weight: 750; }
+.ideas span { color: var(--color-text-secondary); }
+
+/* Phones and short screens: scene, then copy, then the window, all in flow. */
+@media (max-width: 860px), (max-height: 680px) {
+  .step { height: auto; }
+  .anchor { top: 42svh; }
+  .frame { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; height: auto; min-height: 0; padding: 50svh 0 0; }
+  .copy { gap: 0.95rem; padding: 3.5rem var(--gutter) 1.75rem; background: linear-gradient(transparent, var(--color-background-body) 3.5rem); }
+  .copy::before { display: none; }
+  .stage { padding: 0 var(--gutter) 4rem; background: var(--color-background-body); }
+  .rail { display: none; }
+}
+@media (max-width: 860px) {
+  .screen { padding: 0.9rem; }
+  .stats { margin-inline: 0.9rem; }
+  .chase, .notes { grid-template-columns: 1fr; }
+  .month li { aspect-ratio: 1.5; }
+}
+@media (max-width: 1280px) {
+  .schedule span { flex-direction: column; justify-content: center; padding: 0; line-height: 1.15; }
+}
+@media (max-width: 560px) {
+  /* Keep the columns that carry the story; the rest are filler. */
+  .sheet th:nth-child(n + 6), .sheet td:nth-child(n + 6), .sheet tbody tr:nth-child(n + 8) { display: none; }
+  .sheet { font-size: 0.75rem; }
+  .sheet th, .sheet td { padding: 0 0.35rem; }
+  .sheet mark { left: auto; right: -0.25rem; top: calc(100% - 0.35rem); margin: 0; padding: 0.15rem 0.5rem; }
+  .people li { grid-template-columns: 1fr auto; gap: 0.1rem 0.75rem; }
+  .people li > span:nth-child(2) { grid-row: 2; }
+  .people em { grid-row: span 2; max-width: 9rem; }
+  .schedule { font-size: 0.68rem; }
+  .schedule th:first-child { width: 20%; }
+  .schedule th { padding-inline: 0.1rem; }
+  .schedule td { height: 2.6rem; padding: 0.1rem; }
+  .schedule span { font-size: 0.62rem; }
+  .moves li { grid-template-columns: 1fr; }
+  .moves span { grid-row: auto; }
+}
+
+.rail a:focus-visible, .stage a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 0.3rem; }
+
+/* Scroll-linked motion. Without support, every window is simply complete. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 861px) and (min-height: 681px) {
+    .copy, .rail { animation: show linear both, hide linear forwards; animation-timeline: --step, --step; animation-range: entry 55% entry 98%, exit 5% exit 45%; }
+    .stage { animation: hide linear forwards; animation-timeline: --step; animation-range: exit 5% exit 45%; }
+    .window { animation: rise linear both; animation-timeline: --step; animation-range: contain 4% contain 32%; }
+    .stage figcaption { animation: show linear both; animation-timeline: --step; animation-range: contain 26% contain 34%; }
+    .window [style*="--i"] {
+      animation: pop linear both;
+      animation-timeline: --step;
+      animation-range: contain calc(32% + var(--i) * 4.5%) contain calc(40% + var(--i) * 4.5%);
+    }
+    /* Table cells stay put; only their highlight and note arrive. */
+    .sheet [data-flag][style*="--i"] { animation-name: flag; }
+    .sheet [data-flag] mark { animation: pop linear both; animation-timeline: --step; animation-range: contain calc(36% + var(--i) * 4.5%) contain calc(44% + var(--i) * 4.5%); }
+  }
+}
+@keyframes show { from { opacity: 0; } }
+@keyframes hide { to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(70vh) rotateX(-38deg) scale(0.86); } }
+@keyframes pop { from { opacity: 0; transform: translateY(0.9rem) scale(0.94); } }
+@keyframes flag { from { background: transparent; outline-color: transparent; color: var(--color-text-secondary); } }
+@media (prefers-reduced-motion: reduce) { .rail a::before { transition: none; } }
